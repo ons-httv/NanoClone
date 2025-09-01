@@ -22,9 +22,10 @@ export function ImageGenerator() {
       const formData = new FormData();
       formData.append("prompt", prompt);
       formData.append("mode", mode);
+
+      // Append each file with the same field name for array handling
       if (files && files.length > 0) {
-        // Send all reference images
-        files.forEach(file => {
+        files.forEach((file) => {
           formData.append("referenceImage", file);
         });
       }
@@ -101,7 +102,7 @@ export function ImageGenerator() {
     <section className="mb-12" data-testid="image-generator">
       <h2 className="text-2xl font-bold mb-6">Prompt Engine</h2>
       <p className="text-muted-foreground mb-8">Transform your image with AI-powered editing</p>
-      
+
       <div className="bg-card rounded-lg shadow-lg p-6 mb-8">
         {/* Mode Toggle */}
         <div className="flex justify-center mb-8">
@@ -145,7 +146,7 @@ export function ImageGenerator() {
             <div className="text-sm text-muted-foreground mb-2">
               {selectedFiles.length}/9 files selected
             </div>
-            
+
             <FileUpload
               onFileSelect={setSelectedFiles}
               selectedFiles={selectedFiles}
@@ -167,7 +168,7 @@ export function ImageGenerator() {
                 Copy
               </Button>
             </div>
-            
+
             <Textarea 
               className="w-full h-32 resize-none" 
               placeholder="Describe how you want to transform your image..."

@@ -65,7 +65,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Generate image endpoint
+  // Generate image endpoint  
   app.post("/api/generate", upload.array('referenceImage', 10), async (req: MulterRequest, res) => {
     const startTime = Date.now();
     let logEntry: any = {
