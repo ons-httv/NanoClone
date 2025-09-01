@@ -25,7 +25,7 @@ This analysis will be used to maintain exact character consistency in new genera
         ];
 
         const response = await ai.models.generateContent({
-            model: "gemini-2.5-pro",
+            model: "gemini-flash-image-preview",
             contents: contents,
         });
 
@@ -43,7 +43,7 @@ export async function generateImage(
 ): Promise<void> {
     try {
         const contents: any[] = [];
-        
+
         // If reference image is provided, include it for character consistency
         if (referenceImagePath) {
             const referenceImageBytes = fs.readFileSync(referenceImagePath);
@@ -57,7 +57,20 @@ export async function generateImage(
                         },
                     },
                     {
-                        text: `IMPORTANT: Maintain exact character consistency from this reference image. Generate a new image with the same person/character but: ${prompt}. Keep facial features, hair style, body type, and distinctive characteristics identical to the reference image.`
+                        text: `REFERENCE IMAGE CHARACTER CONSISTENCY: This reference image shows the exact character that must appear in the generated image. The generated image MUST maintain the character's appearance from this reference image.
+
+USER REQUEST: ${prompt}
+
+CRITICAL CONSISTENCY REQUIREMENTS:
+- Use the reference image as the foundation for character appearance
+- Maintain IDENTICAL facial structure, features, and expressions
+- Keep the SAME hair color, style, and texture
+- Preserve body proportions and posture
+- Match skin tone and any distinctive markings
+- Keep eye color and shape consistent
+- Retain all unique characteristics visible in the reference
+
+Generate a new image that fulfills the user's request while keeping the character's appearance exactly as shown in the reference image.`
                     }
                 ]
             });
@@ -68,17 +81,17 @@ export async function generateImage(
             });
         }
 
-        // Use latest Gemini 2.5 Pro model (nano banana) for better character consistency
+        // Use Gemini Flash Image Preview model for optimal character consistency
         const response = await ai.models.generateContent({
-            model: "gemini-2.0-flash-preview-image-generation",
+            model: "gemini-flash-image-preview",
             contents: contents,
             config: {
                 responseModalities: [Modality.TEXT, Modality.IMAGE],
-                // Add generation config for better character consistency
+                // Optimized configuration for character consistency
                 generationConfig: {
-                    temperature: 0.4, // Lower temperature for more consistent results
-                    topP: 0.8,
-                    topK: 40,
+                    temperature: 0.2, // Very low temperature for maximum consistency
+                    topP: 0.6,
+                    topK: 20,
                 },
             },
         });
@@ -162,7 +175,7 @@ Create an enhanced prompt for text-to-image generation:`;
         });
 
         const enhancedPrompt = response.text?.trim();
-        
+
         if (!enhancedPrompt) {
             console.warn("Failed to enhance prompt, using original");
             return originalPrompt;
