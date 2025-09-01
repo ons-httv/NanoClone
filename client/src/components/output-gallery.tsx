@@ -2,11 +2,26 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Download, Share2, Sparkles } from "lucide-react";
 import type { GeneratedImage } from "@shared/schema";
+import { useState } from "react";
+import ImageModal from "./ImageModal";
 
 export function OutputGallery() {
   const { data: images = [], isLoading } = useQuery<GeneratedImage[]>({
     queryKey: ["/api/images"],
   });
+
+  const [isModalOpen, setModalOpen] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<GeneratedImage | null>(null);
+
+  const openModal = (image: GeneratedImage) => {
+    setSelectedImage(image);
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setModalOpen(false);
+    setSelectedImage(null);
+  };
 
   const downloadImage = async (imageUrl: string, prompt: string) => {
     try {
@@ -83,7 +98,8 @@ export function OutputGallery() {
                 <img 
                   src={image.imageUrl} 
                   alt={`Generated: ${image.prompt}`}
-                  className="w-full h-auto object-contain max-h-64" 
+                  className="w-full h-auto object-contain max-h-64 cursor-pointer hover:opacity-90 transition-opacity" 
+                  onClick={() => openModal(image)}
                   onError={(e) => {
                     // Fallback if image fails to load
                     e.currentTarget.style.display = 'none';
@@ -122,6 +138,16 @@ export function OutputGallery() {
           </div>
         )}
       </div>
+      
+      {/* Modal for larger image view */}
+      {selectedImage && (
+        <ImageModal 
+          isOpen={isModalOpen} 
+          onClose={closeModal} 
+          imageUrl={selectedImage.imageUrl}
+          prompt={selectedImage.prompt}
+        />
+      )}
     </section>
   );
 }
