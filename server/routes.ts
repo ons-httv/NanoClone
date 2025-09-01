@@ -80,7 +80,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const imageId = randomUUID();
       const imagePath = path.join('uploads', `generated_${imageId}.png`);
       
-      await generateImage(enhancedPrompt, imagePath);
+      // Pass reference image path for character consistency
+      await generateImage(enhancedPrompt, imagePath, req.file?.path);
 
       // Save to database
       const imageRecord = await storage.createGeneratedImage({

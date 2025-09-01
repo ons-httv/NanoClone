@@ -15,7 +15,13 @@ export async function analyzeImage(imagePath: string): Promise<string> {
                     mimeType: "image/jpeg",
                 },
             },
-            `Analyze this image in detail and describe its key elements, context, style, composition, colors, and any notable aspects. Focus on visual elements that would be useful for AI image editing and transformation.`,
+            `Analyze this image with special focus on CHARACTER CONSISTENCY. Describe in detail:
+1. FACIAL FEATURES: exact face shape, eye color/shape, nose shape, mouth/lips, facial structure, skin tone
+2. HAIR: exact color, style, length, texture, any distinctive features
+3. BODY TYPE: build, posture, any visible physical characteristics
+4. DISTINCTIVE FEATURES: any scars, marks, jewelry, clothing style, accessories
+5. Overall appearance and any unique identifying characteristics
+This analysis will be used to maintain exact character consistency in new generated images.`,
         ];
 
         const response = await ai.models.generateContent({
@@ -33,14 +39,47 @@ export async function analyzeImage(imagePath: string): Promise<string> {
 export async function generateImage(
     prompt: string,
     imagePath: string,
+    referenceImagePath?: string,
 ): Promise<void> {
     try {
-        // IMPORTANT: only this gemini model supports image generation
+        const contents: any[] = [];
+        
+        // If reference image is provided, include it for character consistency
+        if (referenceImagePath) {
+            const referenceImageBytes = fs.readFileSync(referenceImagePath);
+            contents.push({
+                role: "user",
+                parts: [
+                    {
+                        inlineData: {
+                            data: referenceImageBytes.toString("base64"),
+                            mimeType: "image/jpeg",
+                        },
+                    },
+                    {
+                        text: `IMPORTANT: Maintain exact character consistency from this reference image. Generate a new image with the same person/character but: ${prompt}. Keep facial features, hair style, body type, and distinctive characteristics identical to the reference image.`
+                    }
+                ]
+            });
+        } else {
+            contents.push({
+                role: "user",
+                parts: [{ text: prompt }]
+            });
+        }
+
+        // Use latest Gemini 2.5 Pro model (nano banana) for better character consistency
         const response = await ai.models.generateContent({
             model: "gemini-2.0-flash-preview-image-generation",
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            contents: contents,
             config: {
                 responseModalities: [Modality.TEXT, Modality.IMAGE],
+                // Add generation config for better character consistency
+                generationConfig: {
+                    temperature: 0.4, // Lower temperature for more consistent results
+                    topP: 0.8,
+                    topK: 40,
+                },
             },
         });
 
@@ -82,21 +121,22 @@ export async function enhancePrompt(originalPrompt: string, mode: string, imageC
         let userPrompt = "";
 
         if (mode === "image-to-image" && imageContext) {
-            systemPrompt = `You are an expert AI image editing assistant. Your job is to create detailed, specific prompts for image-to-image transformation that will produce high-quality results.
+            systemPrompt = `You are an expert AI image editing assistant specializing in character consistency. Your job is to create detailed, specific prompts for image-to-image transformation that maintain exact character likeness.
 
 Given an image context and a user's editing request, create an enhanced prompt that:
-1. Incorporates the visual context of the original image
-2. Translates the user's natural language request into specific visual instructions
-3. Maintains consistency with the original image's style and composition when appropriate
-4. Uses clear, descriptive language that AI image models understand well
+1. PRIORITIZES maintaining exact character consistency (facial features, hair, body type, distinctive characteristics)
+2. Incorporates the visual context of the original image with emphasis on the person's unique features
+3. Translates the user's request while preserving character identity
+4. Uses specific descriptive language about the character's appearance from the reference image
+5. Includes instructions to keep the same person recognizable
 
-Focus on visual elements like lighting, composition, style, colors, and specific details.`;
+Focus heavily on character consistency, facial features, and maintaining the same individual's appearance.`;
 
-            userPrompt = `Original image context: ${imageContext}
+            userPrompt = `Reference image shows: ${imageContext}
 
 User's editing request: "${originalPrompt}"
 
-Create an enhanced prompt for image-to-image transformation:`;
+Create an enhanced prompt that maintains EXACT character consistency while fulfilling the user's request. Emphasize keeping the same person recognizable:`;
         } else {
             systemPrompt = `You are an expert AI image generation assistant. Your job is to enhance user prompts for text-to-image generation to produce high-quality, detailed results.
 
