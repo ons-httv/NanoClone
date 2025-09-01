@@ -25,7 +25,7 @@ This analysis will be used to maintain exact character consistency in new genera
         ];
 
         const response = await ai.models.generateContent({
-            model: "gemini-flash-image-preview",
+            model: "gemini-2.5-flash",
             contents: contents,
         });
 
@@ -81,17 +81,17 @@ Generate a new image that fulfills the user's request while keeping the characte
             });
         }
 
-        // Use Gemini Flash Image Preview model for optimal character consistency
+        // Use Gemini 2.5 Flash (Nano Banana) for image generation with character consistency
         const response = await ai.models.generateContent({
-            model: "gemini-flash-image-preview",
+            model: "gemini-2.5-flash",
             contents: contents,
             config: {
-                responseModalities: [Modality.TEXT, Modality.IMAGE],
-                // Optimized configuration for character consistency
+                // Optimized for Nano Banana character consistency features
                 generationConfig: {
-                    temperature: 0.2, // Very low temperature for maximum consistency
+                    temperature: 0.2, // Low temperature for maximum consistency
                     topP: 0.6,
                     topK: 20,
+                    maxOutputTokens: 2048,
                 },
             },
         });
