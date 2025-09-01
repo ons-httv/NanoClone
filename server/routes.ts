@@ -66,7 +66,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Generate image endpoint  
-  app.post("/api/generate", upload.array('referenceImage', 10), async (req: MulterRequest, res) => {
+  app.post("/api/generate", upload.fields([{ name: 'referenceImage', maxCount: 10 }]), async (req: MulterRequest, res) => {
     const startTime = Date.now();
     let logEntry: any = {
       type: 'generate' as const,
@@ -84,15 +84,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       logEntry.mode = mode;
       logEntry.parameters = { prompt, mode };
 
-      if (req.files && req.files.length > 0) {
-        logEntry.fileDetails = req.files.map(file => ({
+      const files = (req.files as any)?.referenceImage || [];
+      if (files && files.length > 0) {
+        logEntry.fileDetails = files.map((file: any) => ({
           originalName: file.originalname,
           size: file.size,
           mimetype: file.mimetype,
           filename: file.filename
         }));
-        logEntry.referenceImageFiles = req.files.map(file => file.filename);
-        logEntry.referenceImageCount = req.files.length;
+        logEntry.referenceImageFiles = files.map((file: any) => file.filename);
+        logEntry.referenceImageCount = files.length;
       }
 
       if (!prompt) {
@@ -114,7 +115,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Handle image-to-image mode
       if (mode === 'image-to-image') {
-        if (!req.files || req.files.length === 0) {
+        const files = (req.files as any)?.referenceImage || [];
+        if (!files || files.length === 0) {
           logEntry.status = 400;
           logEntry.error = "At least one reference image is required for image-to-image mode";
           logsStorage.addLog(logEntry);
@@ -125,11 +127,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         enhancedPrompt = await enhancePrompt(prompt, mode);
         
         // Store reference image URLs (use first image URL for database)
-        referenceImageUrl = `/uploads/${req.files[0].filename}`;
+        referenceImageUrl = `/uploads/${files[0].filename}`;
         
         // Log enhanced prompt details
         logEntry.parameters.enhancedPrompt = enhancedPrompt;
-        logEntry.parameters.referenceImageUrls = req.files.map(file => `/uploads/${file.filename}`);
+        logEntry.parameters.referenceImageUrls = files.map((file: any) => `/uploads/${file.filename}`);
       } else {
         // For text-to-image mode, enhance the prompt
         enhancedPrompt = await enhancePrompt(prompt, mode);
@@ -144,7 +146,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       logEntry.parameters.outputPath = imagePath;
       
       // Pass all reference image paths for character consistency
-      const referenceImagePaths = req.files ? req.files.map(file => file.path) : undefined;
+      const files = (req.files as any)?.referenceImage || [];
+      const referenceImagePaths = files.length > 0 ? files.map((file: any) => file.path) : undefined;
       await generateImage(enhancedPrompt, imagePath, referenceImagePaths);
 
       // Save to database
@@ -160,8 +163,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Clean up reference images if they exist
-      if (req.files && req.files.length > 0) {
-        req.files.forEach(file => {
+      const files = (req.files as any)?.referenceImage || [];
+      if (files && files.length > 0) {
+        files.forEach((file: any) => {
           fs.unlink(file.path, (err) => {
             if (err) console.error("Error cleaning up reference image:", err);
           });
