@@ -23,9 +23,10 @@ export function ImageGenerator() {
       formData.append("prompt", prompt);
       formData.append("mode", mode);
       if (files && files.length > 0) {
-        // For now, use the first file as reference image
-        // You can modify the backend to handle multiple files if needed
-        formData.append("referenceImage", files[0]);
+        // Send all reference images
+        files.forEach(file => {
+          formData.append("referenceImage", file);
+        });
       }
 
       const response = await fetch("/api/generate", {

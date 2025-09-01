@@ -39,7 +39,7 @@ This analysis will be used to maintain exact character consistency in new genera
 export async function generateImage(
     prompt: string,
     imagePath: string,
-    referenceImagePath?: string,
+    referenceImagePaths?: string[],
 ): Promise<void> {
     try {
         let input: any = {
@@ -48,15 +48,23 @@ export async function generateImage(
         };
 
         // If reference images are provided, include them for character consistency
-        if (referenceImagePath) {
-            const referenceImageBytes = fs.readFileSync(referenceImagePath);
-            const base64ReferenceImage = `data:image/jpeg;base64,${referenceImageBytes.toString("base64")}`;
+        if (referenceImagePaths && referenceImagePaths.length > 0) {
+            const base64ReferenceImages: string[] = [];
+            
+            for (const imagePath of referenceImagePaths) {
+                if (fs.existsSync(imagePath)) {
+                    const referenceImageBytes = fs.readFileSync(imagePath);
+                    const base64ReferenceImage = `data:image/jpeg;base64,${referenceImageBytes.toString("base64")}`;
+                    base64ReferenceImages.push(base64ReferenceImage);
+                }
+            }
 
             // For nano-banana, we can provide reference images as image_input array
-            input.image_input = [base64ReferenceImage];
+            if (base64ReferenceImages.length > 0) {
+                input.image_input = base64ReferenceImages;
+            }
 
-            // Enhance prompt for character consistency
-            input.prompt = `Using the reference images, ${prompt}. CRITICAL: Maintain EXACT character consistency - keep the same facial features, hair color/style, body proportions, and any distinctive characteristics from the reference image(s). The person should be immediately recognizable as the same individual.`;
+            console.log(`Using ${base64ReferenceImages.length} reference images for character consistency`);
         }
 
         // Use Replicate's nano-banana model for image generation
@@ -93,24 +101,25 @@ export async function generateImage(
     }
 }
 
-export async function enhancePrompt(originalPrompt: string, mode: string, imageContext?: string): Promise<string> {
+export async function enhancePrompt(originalPrompt: string, mode: string): Promise<string> {
     try {
         let enhancedPrompt = "";
 
-        if (mode === "image-to-image" && imageContext) {
-            enhancedPrompt = `Based on the reference image showing: ${imageContext}
-
-User's request: "${originalPrompt}"
-
+        if (mode === "image-to-image") {
+            enhancedPrompt = `Using the reference images, ${originalPrompt}. 
+            
 CRITICAL CHARACTER CONSISTENCY REQUIREMENTS:
-- Maintain IDENTICAL facial structure, features, and expressions from the reference image
-- Keep the SAME hair color, style, and texture
+- Maintain IDENTICAL facial structure, features, and expressions from the reference images
+- Keep the SAME hair color, style, and texture exactly as shown
 - Preserve body proportions and posture exactly as shown
-- Match skin tone and any distinctive markings
-- Keep eye color and shape consistent
-- Retain all unique characteristics visible in the reference image
+- Match skin tone and any distinctive markings (tattoos, moles, scars, freckles, etc.)
+- Keep eye color, shape, and expression consistent
+- Maintain the same nose shape, lip shape, and facial bone structure
+- Preserve any body hair, skin texture, and other physical characteristics
+- Retain ALL unique identifying characteristics visible in the reference images
+- The character must be immediately recognizable as the same individual
 
-Generate the requested image while keeping the character's appearance exactly as shown in the reference.`;
+Generate the requested scene while keeping the character's physical appearance EXACTLY as shown in the reference images.`;
         } else {
             // For text-to-image, use a simple enhancement
             enhancedPrompt = `${originalPrompt}. High quality, detailed, professional photography style, well-lit, sharp focus.`;

@@ -12,9 +12,10 @@ import { logsStorage } from "./logs";
 // Extend Express Request type for multer
 interface MulterRequest extends Request {
   file?: Express.Multer.File;
+  files?: Express.Multer.File[];
 }
 
-// Configure multer for file uploads
+// Configure multer for file uploads - allow multiple files
 const upload = multer({
   dest: 'uploads/',
   limits: {
@@ -65,7 +66,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Generate image endpoint
-  app.post("/api/generate", upload.single('referenceImage'), async (req: MulterRequest, res) => {
+  app.post("/api/generate", upload.array('referenceImage', 10), async (req: MulterRequest, res) => {
     const startTime = Date.now();
     let logEntry: any = {
       type: 'generate' as const,
@@ -83,13 +84,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       logEntry.mode = mode;
       logEntry.parameters = { prompt, mode };
 
-      if (req.file) {
-        logEntry.fileDetails = {
-          originalName: req.file.originalname,
-          size: req.file.size,
-          mimetype: req.file.mimetype,
-        };
-        logEntry.referenceImageFile = req.file.filename;
+      if (req.files && req.files.length > 0) {
+        logEntry.fileDetails = req.files.map(file => ({
+          originalName: file.originalname,
+          size: file.size,
+          mimetype: file.mimetype,
+          filename: file.filename
+        }));
+        logEntry.referenceImageFiles = req.files.map(file => file.filename);
+        logEntry.referenceImageCount = req.files.length;
       }
 
       if (!prompt) {
@@ -111,30 +114,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Handle image-to-image mode
       if (mode === 'image-to-image') {
-        if (!req.file) {
+        if (!req.files || req.files.length === 0) {
           logEntry.status = 400;
-          logEntry.error = "Reference image is required for image-to-image mode";
+          logEntry.error = "At least one reference image is required for image-to-image mode";
           logsStorage.addLog(logEntry);
-          return res.status(400).json({ error: "Reference image is required for image-to-image mode" });
+          return res.status(400).json({ error: "At least one reference image is required for image-to-image mode" });
         }
 
-        try {
-          // Analyze the reference image to enhance the prompt
-          const imageAnalysis = await analyzeImage(req.file.path);
-          enhancedPrompt = await enhancePrompt(prompt, mode, imageAnalysis);
-          
-          // Store reference image URL
-          referenceImageUrl = `/uploads/${req.file.filename}`;
-          
-          // Log analysis details
-          logEntry.parameters.imageAnalysis = imageAnalysis;
-          logEntry.parameters.enhancedPrompt = enhancedPrompt;
-        } catch (error) {
-          console.error("Error analyzing reference image:", error);
-          logEntry.parameters.analysisError = String(error);
-          // Continue with enhanced prompt for consistency
-          enhancedPrompt = await enhancePrompt(prompt, mode);
-        }
+        // Enhance the prompt for character consistency (no image analysis)
+        enhancedPrompt = await enhancePrompt(prompt, mode);
+        
+        // Store reference image URLs (use first image URL for database)
+        referenceImageUrl = `/uploads/${req.files[0].filename}`;
+        
+        // Log enhanced prompt details
+        logEntry.parameters.enhancedPrompt = enhancedPrompt;
+        logEntry.parameters.referenceImageUrls = req.files.map(file => `/uploads/${file.filename}`);
       } else {
         // For text-to-image mode, enhance the prompt
         enhancedPrompt = await enhancePrompt(prompt, mode);
@@ -148,8 +143,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       logEntry.parameters.imageId = imageId;
       logEntry.parameters.outputPath = imagePath;
       
-      // Pass reference image path for character consistency
-      await generateImage(enhancedPrompt, imagePath, req.file?.path);
+      // Pass all reference image paths for character consistency
+      const referenceImagePaths = req.files ? req.files.map(file => file.path) : undefined;
+      await generateImage(enhancedPrompt, imagePath, referenceImagePaths);
 
       // Save to database
       const imageRecord = await storage.createGeneratedImage({
@@ -163,10 +159,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
 
-      // Clean up reference image if it exists
-      if (req.file) {
-        fs.unlink(req.file.path, (err) => {
-          if (err) console.error("Error cleaning up reference image:", err);
+      // Clean up reference images if they exist
+      if (req.files && req.files.length > 0) {
+        req.files.forEach(file => {
+          fs.unlink(file.path, (err) => {
+            if (err) console.error("Error cleaning up reference image:", err);
+          });
         });
       }
 
