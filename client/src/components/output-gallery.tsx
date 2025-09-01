@@ -83,7 +83,7 @@ export function OutputGallery() {
                 <img 
                   src={image.imageUrl} 
                   alt={`Generated: ${image.prompt}`}
-                  className="w-full h-48 object-cover" 
+                  className="w-full h-auto object-contain max-h-64" 
                   onError={(e) => {
                     // Fallback if image fails to load
                     e.currentTarget.style.display = 'none';
