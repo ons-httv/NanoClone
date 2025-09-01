@@ -146,8 +146,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       logEntry.parameters.outputPath = imagePath;
       
       // Pass all reference image paths for character consistency
-      const files = (req.files as any)?.referenceImage || [];
-      const referenceImagePaths = files.length > 0 ? files.map((file: any) => file.path) : undefined;
+      const referenceFiles = (req.files as any)?.referenceImage || [];
+      const referenceImagePaths = referenceFiles.length > 0 ? referenceFiles.map((file: any) => file.path) : undefined;
       await generateImage(enhancedPrompt, imagePath, referenceImagePaths);
 
       // Save to database
@@ -163,9 +163,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Clean up reference images if they exist
-      const files = (req.files as any)?.referenceImage || [];
-      if (files && files.length > 0) {
-        files.forEach((file: any) => {
+      const cleanupFiles = (req.files as any)?.referenceImage || [];
+      if (cleanupFiles && cleanupFiles.length > 0) {
+        cleanupFiles.forEach((file: any) => {
           fs.unlink(file.path, (err) => {
             if (err) console.error("Error cleaning up reference image:", err);
           });
