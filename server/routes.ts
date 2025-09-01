@@ -2,7 +2,7 @@ import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
 import { storage } from "./storage";
-import { generateImage, analyzeImage } from "./gemini";
+import { generateImage, analyzeImage, enhancePrompt } from "./gemini";
 import { insertGeneratedImageSchema } from "@shared/schema";
 import { randomUUID } from "crypto";
 import * as fs from "fs";
@@ -66,19 +66,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           // Analyze the reference image to enhance the prompt
           const imageAnalysis = await analyzeImage(req.file.path);
-          enhancedPrompt = `Based on this image: ${imageAnalysis}\n\nUser request: ${prompt}`;
+          enhancedPrompt = await enhancePrompt(prompt, mode, imageAnalysis);
           
-          // Store reference image URL (in production, you'd upload to cloud storage)
+          // Store reference image URL
           referenceImageUrl = `/uploads/${req.file.filename}`;
         } catch (error) {
           console.error("Error analyzing reference image:", error);
-          // Continue with original prompt if analysis fails
+          // Continue with enhanced prompt for consistency
+          enhancedPrompt = await enhancePrompt(prompt, mode);
         }
+      } else {
+        // For text-to-image mode, enhance the prompt
+        enhancedPrompt = await enhancePrompt(prompt, mode);
       }
 
       // Generate the image
       const imageId = randomUUID();
-      const imagePath = path.join('uploads', `generated_${imageId}.png`);
+      const imagePath = path.join('uploads', `generated_${imageId}.jpg`);
       
       // Pass reference image path for character consistency
       await generateImage(enhancedPrompt, imagePath, req.file?.path);
@@ -87,7 +91,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const imageRecord = await storage.createGeneratedImage({
         prompt,
         mode,
-        imageUrl: `/uploads/generated_${imageId}.png`,
+        imageUrl: `/uploads/generated_${imageId}.jpg`,
         referenceImageUrl,
         metadata: {
           enhancedPrompt,

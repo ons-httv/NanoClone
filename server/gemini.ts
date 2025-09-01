@@ -1,35 +1,35 @@
 import * as fs from "fs";
-import { GoogleGenAI, Modality } from "@google/genai";
+import Replicate from "replicate";
 
-// This API key is from Gemini Developer API Key, not vertex AI API Key
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
+// Initialize Replicate with API token from environment
+const replicate = new Replicate({
+  auth: process.env.REPLICATE_API_TOKEN || "",
+});
 
 export async function analyzeImage(imagePath: string): Promise<string> {
     try {
+        // Read and convert image to base64 for Replicate
         const imageBytes = fs.readFileSync(imagePath);
+        const base64Image = `data:image/jpeg;base64,${imageBytes.toString("base64")}`;
 
-        const contents = [
+        // Use Replicate's image analysis (you can use a vision model like LLaVA)
+        const output = await replicate.run(
+            "yorickvp/llava-13b:b5f6212d032508382d61ff00469ddda3e32fd8a0e75dc39d8a4191bb742157fb",
             {
-                inlineData: {
-                    data: imageBytes.toString("base64"),
-                    mimeType: "image/jpeg",
-                },
-            },
-            `Analyze this image with special focus on CHARACTER CONSISTENCY. Describe in detail:
+                input: {
+                    image: base64Image,
+                    prompt: `Analyze this image with special focus on CHARACTER CONSISTENCY. Describe in detail:
 1. FACIAL FEATURES: exact face shape, eye color/shape, nose shape, mouth/lips, facial structure, skin tone
 2. HAIR: exact color, style, length, texture, any distinctive features
 3. BODY TYPE: build, posture, any visible physical characteristics
 4. DISTINCTIVE FEATURES: any scars, marks, jewelry, clothing style, accessories
 5. Overall appearance and any unique identifying characteristics
-This analysis will be used to maintain exact character consistency in new generated images.`,
-        ];
+This analysis will be used to maintain exact character consistency in new generated images.`
+                }
+            }
+        );
 
-        const response = await ai.models.generateContent({
-            model: "gemini-2.5-flash",
-            contents: contents,
-        });
-
-        return response.text || "Unable to analyze image";
+        return Array.isArray(output) ? output.join(" ") : String(output) || "Unable to analyze image";
     } catch (error) {
         console.error("Error analyzing image:", error);
         throw new Error(`Failed to analyze image: ${error}`);
@@ -42,86 +42,51 @@ export async function generateImage(
     referenceImagePath?: string,
 ): Promise<void> {
     try {
-        const contents: any[] = [];
+        let input: any = {
+            prompt: prompt,
+            output_format: "jpg"
+        };
 
-        // If reference image is provided, include it for character consistency
+        // If reference images are provided, include them for character consistency
         if (referenceImagePath) {
             const referenceImageBytes = fs.readFileSync(referenceImagePath);
-            contents.push({
-                role: "user",
-                parts: [
-                    {
-                        inlineData: {
-                            data: referenceImageBytes.toString("base64"),
-                            mimeType: "image/jpeg",
-                        },
-                    },
-                    {
-                        text: `REFERENCE IMAGE CHARACTER CONSISTENCY: This reference image shows the exact character that must appear in the generated image. The generated image MUST maintain the character's appearance from this reference image.
+            const base64ReferenceImage = `data:image/jpeg;base64,${referenceImageBytes.toString("base64")}`;
 
-USER REQUEST: ${prompt}
+            // For nano-banana, we can provide reference images as image_input array
+            input.image_input = [base64ReferenceImage];
 
-CRITICAL CONSISTENCY REQUIREMENTS:
-- Use the reference image as the foundation for character appearance
-- Maintain IDENTICAL facial structure, features, and expressions
-- Keep the SAME hair color, style, and texture
-- Preserve body proportions and posture
-- Match skin tone and any distinctive markings
-- Keep eye color and shape consistent
-- Retain all unique characteristics visible in the reference
+            // Enhance prompt for character consistency
+            input.prompt = `Using the reference images, ${prompt}. CRITICAL: Maintain EXACT character consistency - keep the same facial features, hair color/style, body proportions, and any distinctive characteristics from the reference image(s). The person should be immediately recognizable as the same individual.`;
+        }
 
-Generate a new image that fulfills the user's request while keeping the character's appearance exactly as shown in the reference image.`
-                    }
-                ]
-            });
+        // Use Replicate's nano-banana model for image generation
+        const output = await replicate.run(
+            "google/nano-banana",
+            { input }
+        );
+
+        // Handle the output - nano-banana typically returns an array of image URLs
+        let imageUrl: string;
+        if (Array.isArray(output)) {
+            imageUrl = output[0] as string;
         } else {
-            contents.push({
-                role: "user",
-                parts: [{ text: prompt }]
-            });
+            imageUrl = output as string;
         }
 
-        // Use Gemini 2.5 Flash (Nano Banana) for image generation with character consistency
-        const response = await ai.models.generateContent({
-            model: "gemini-2.5-flash",
-            contents: contents,
-            config: {
-                // Optimized for Nano Banana character consistency features
-                generationConfig: {
-                    temperature: 0.2, // Low temperature for maximum consistency
-                    topP: 0.6,
-                    topK: 20,
-                    maxOutputTokens: 2048,
-                },
-            },
-        });
-
-        const candidates = response.candidates;
-        if (!candidates || candidates.length === 0) {
-            throw new Error("No candidates returned from image generation");
+        if (!imageUrl) {
+            throw new Error("No image URL returned from Replicate");
         }
 
-        const content = candidates[0].content;
-        if (!content || !content.parts) {
-            throw new Error("No content parts returned from image generation");
+        // Download the generated image
+        const response = await fetch(imageUrl);
+        if (!response.ok) {
+            throw new Error(`Failed to download image: ${response.statusText}`);
         }
 
-        let imageGenerated = false;
-        for (const part of content.parts) {
-            if (part.text) {
-                console.log("Gemini response:", part.text);
-            } else if (part.inlineData && part.inlineData.data) {
-                const imageData = Buffer.from(part.inlineData.data, "base64");
-                fs.writeFileSync(imagePath, imageData);
-                console.log(`Image saved as ${imagePath}`);
-                imageGenerated = true;
-                break;
-            }
-        }
+        const imageBuffer = await response.arrayBuffer();
+        fs.writeFileSync(imagePath, Buffer.from(imageBuffer));
 
-        if (!imageGenerated) {
-            throw new Error("No image data found in response");
-        }
+        console.log(`Image generated and saved as ${imagePath}`);
     } catch (error) {
         console.error("Error generating image:", error);
         throw new Error(`Failed to generate image: ${error}`);
@@ -130,61 +95,30 @@ Generate a new image that fulfills the user's request while keeping the characte
 
 export async function enhancePrompt(originalPrompt: string, mode: string, imageContext?: string): Promise<string> {
     try {
-        let systemPrompt = "";
-        let userPrompt = "";
+        let enhancedPrompt = "";
 
         if (mode === "image-to-image" && imageContext) {
-            systemPrompt = `You are an expert AI image editing assistant specializing in character consistency. Your job is to create detailed, specific prompts for image-to-image transformation that maintain exact character likeness.
+            enhancedPrompt = `Based on the reference image showing: ${imageContext}
 
-Given an image context and a user's editing request, create an enhanced prompt that:
-1. PRIORITIZES maintaining exact character consistency (facial features, hair, body type, distinctive characteristics)
-2. Incorporates the visual context of the original image with emphasis on the person's unique features
-3. Translates the user's request while preserving character identity
-4. Uses specific descriptive language about the character's appearance from the reference image
-5. Includes instructions to keep the same person recognizable
+User's request: "${originalPrompt}"
 
-Focus heavily on character consistency, facial features, and maintaining the same individual's appearance.`;
+CRITICAL CHARACTER CONSISTENCY REQUIREMENTS:
+- Maintain IDENTICAL facial structure, features, and expressions from the reference image
+- Keep the SAME hair color, style, and texture
+- Preserve body proportions and posture exactly as shown
+- Match skin tone and any distinctive markings
+- Keep eye color and shape consistent
+- Retain all unique characteristics visible in the reference image
 
-            userPrompt = `Reference image shows: ${imageContext}
-
-User's editing request: "${originalPrompt}"
-
-Create an enhanced prompt that maintains EXACT character consistency while fulfilling the user's request. Emphasize keeping the same person recognizable:`;
+Generate the requested image while keeping the character's appearance exactly as shown in the reference.`;
         } else {
-            systemPrompt = `You are an expert AI image generation assistant. Your job is to enhance user prompts for text-to-image generation to produce high-quality, detailed results.
-
-Transform the user's prompt by:
-1. Adding specific visual details and artistic direction
-2. Including composition and lighting guidance
-3. Specifying style and quality indicators
-4. Maintaining the core intent of the original prompt
-
-Keep the enhanced prompt clear and focused.`;
-
-            userPrompt = `User's prompt: "${originalPrompt}"
-
-Create an enhanced prompt for text-to-image generation:`;
-        }
-
-        const response = await ai.models.generateContent({
-            model: "gemini-2.5-flash",
-            config: {
-                systemInstruction: systemPrompt,
-            },
-            contents: userPrompt,
-        });
-
-        const enhancedPrompt = response.text?.trim();
-
-        if (!enhancedPrompt) {
-            console.warn("Failed to enhance prompt, using original");
-            return originalPrompt;
+            // For text-to-image, use a simple enhancement
+            enhancedPrompt = `${originalPrompt}. High quality, detailed, professional photography style, well-lit, sharp focus.`;
         }
 
         return enhancedPrompt;
     } catch (error) {
         console.error("Error enhancing prompt:", error);
-        // Return original prompt if enhancement fails
         return originalPrompt;
     }
 }
