@@ -106,7 +106,7 @@ export async function enhancePrompt(originalPrompt: string, mode: string): Promi
         let enhancedPrompt = "";
 
         if (mode === "image-to-image") {
-            enhancedPrompt = `Using the reference images, ${originalPrompt}. 
+            enhancedPrompt = `**Default character consistency will be maintained unless specifically altered by the user’s manual prompt.** Using the reference images, ${originalPrompt}. 
             
 CRITICAL CHARACTER CONSISTENCY REQUIREMENTS:
 - Maintain IDENTICAL facial structure, features, and expressions from the reference images

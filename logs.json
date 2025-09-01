@@ -1,0 +1,200 @@
+[
+  {
+    "type": "generate",
+    "endpoint": "/api/generate",
+    "method": "POST",
+    "apiUsed": "Replicate - nano-banana",
+    "status": 200,
+    "prompt": "Using the reference images, give a picture of the same person standing facing the camera, smiling, wearing a red polo shirt and khaki shorts.  He should appear to be standing with a farmers market behind him in the backgroun; and, he is holding a bag with some items he just purchased.  He stands about 6 foot high, and his face should be very clear and visible.  Again, please maintain consistency of character, using the reference photos to correctly, accurately portray the person in the new image you create.  You should, however, make him clean shaven in ths image you create.  He should also be wearing neon red shoes with the shoe laces untied.",
+    "mode": "image-to-image",
+    "parameters": {
+      "prompt": "Using the reference images, give a picture of the same person standing facing the camera, smiling, wearing a red polo shirt and khaki shorts.  He should appear to be standing with a farmers market behind him in the backgroun; and, he is holding a bag with some items he just purchased.  He stands about 6 foot high, and his face should be very clear and visible.  Again, please maintain consistency of character, using the reference photos to correctly, accurately portray the person in the new image you create.  You should, however, make him clean shaven in ths image you create.  He should also be wearing neon red shoes with the shoe laces untied.",
+      "mode": "image-to-image",
+      "enhancedPrompt": "Using the reference images, Using the reference images, give a picture of the same person standing facing the camera, smiling, wearing a red polo shirt and khaki shorts.  He should appear to be standing with a farmers market behind him in the backgroun; and, he is holding a bag with some items he just purchased.  He stands about 6 foot high, and his face should be very clear and visible.  Again, please maintain consistency of character, using the reference photos to correctly, accurately portray the person in the new image you create.  You should, however, make him clean shaven in ths image you create.  He should also be wearing neon red shoes with the shoe laces untied.. \n            \nCRITICAL CHARACTER CONSISTENCY REQUIREMENTS:\n- Maintain IDENTICAL facial structure, features, and expressions from the reference images\n- Keep the SAME hair color, style, and texture exactly as shown\n- Preserve body proportions and posture exactly as shown\n- Match skin tone and any distinctive markings (tattoos, moles, scars, freckles, etc.)\n- Keep eye color, shape, and expression consistent\n- Maintain the same nose shape, lip shape, and facial bone structure\n- Preserve any body hair, skin texture, and other physical characteristics\n- Retain ALL unique identifying characteristics visible in the reference images\n- The character must be immediately recognizable as the same individual\n\nGenerate the requested scene while keeping the character's physical appearance EXACTLY as shown in the reference images.",
+      "referenceImageUrls": [
+        "/uploads/d2f1168f9f92536ebf4f476346d90a6f",
+        "/uploads/58b1d8ce48dc77fb7fbb79a50c417943",
+        "/uploads/ed13d71a04b3957350c0753da05cf0f3",
+        "/uploads/6a2b3856febd1c36fe36eeb8c924495a",
+        "/uploads/2e7f8e2828a9321d3fe31de09b3b0a07",
+        "/uploads/325daa9eb6502a4f3ecfc1f32d58de36",
+        "/uploads/9681cb558a63a645aa4c530abed6f317",
+        "/uploads/186f350f825ee963f526575873267c9d",
+        "/uploads/2b9fa9b6bd926da3b6072f998b9db455"
+      ],
+      "imageId": "ba57bc28-2185-4b6e-8caf-62316f8c8173",
+      "outputPath": "uploads/generated_ba57bc28-2185-4b6e-8caf-62316f8c8173.jpg"
+    },
+    "fileDetails": [
+      {
+        "originalName": "IMG-20250522-WA0023.jpg",
+        "size": 1875640,
+        "mimetype": "image/jpeg",
+        "filename": "d2f1168f9f92536ebf4f476346d90a6f"
+      },
+      {
+        "originalName": "IMG-20250522-WA0027.jpg",
+        "size": 1818614,
+        "mimetype": "image/jpeg",
+        "filename": "58b1d8ce48dc77fb7fbb79a50c417943"
+      },
+      {
+        "originalName": "IMG-20250522-WA0031.jpg",
+        "size": 1557340,
+        "mimetype": "image/jpeg",
+        "filename": "ed13d71a04b3957350c0753da05cf0f3"
+      },
+      {
+        "originalName": "IMG-20250522-WA0033.jpg",
+        "size": 1136895,
+        "mimetype": "image/jpeg",
+        "filename": "6a2b3856febd1c36fe36eeb8c924495a"
+      },
+      {
+        "originalName": "IMG-20250522-WA0035.jpg",
+        "size": 1386307,
+        "mimetype": "image/jpeg",
+        "filename": "2e7f8e2828a9321d3fe31de09b3b0a07"
+      },
+      {
+        "originalName": "IMG-20250522-WA0037.jpg",
+        "size": 747166,
+        "mimetype": "image/jpeg",
+        "filename": "325daa9eb6502a4f3ecfc1f32d58de36"
+      },
+      {
+        "originalName": "IMG-20250522-WA0039.jpg",
+        "size": 1200536,
+        "mimetype": "image/jpeg",
+        "filename": "9681cb558a63a645aa4c530abed6f317"
+      },
+      {
+        "originalName": "IMG-20250522-WA0041.jpg",
+        "size": 1107865,
+        "mimetype": "image/jpeg",
+        "filename": "186f350f825ee963f526575873267c9d"
+      },
+      {
+        "originalName": "IMG-20250522-WA0043.jpg",
+        "size": 1415747,
+        "mimetype": "image/jpeg",
+        "filename": "2b9fa9b6bd926da3b6072f998b9db455"
+      }
+    ],
+    "referenceImageFiles": [
+      "d2f1168f9f92536ebf4f476346d90a6f",
+      "58b1d8ce48dc77fb7fbb79a50c417943",
+      "ed13d71a04b3957350c0753da05cf0f3",
+      "6a2b3856febd1c36fe36eeb8c924495a",
+      "2e7f8e2828a9321d3fe31de09b3b0a07",
+      "325daa9eb6502a4f3ecfc1f32d58de36",
+      "9681cb558a63a645aa4c530abed6f317",
+      "186f350f825ee963f526575873267c9d",
+      "2b9fa9b6bd926da3b6072f998b9db455"
+    ],
+    "referenceImageCount": 9,
+    "duration": 29768,
+    "response": {
+      "imageId": "99c18ed9-2302-49d6-ad3f-c0187a62e9cb",
+      "imageUrl": "/uploads/generated_ba57bc28-2185-4b6e-8caf-62316f8c8173.jpg",
+      "success": true
+    },
+    "id": "c4ccc378-31e6-4e50-9067-bfdbabd1b50d",
+    "timestamp": "2025-09-01T16:22:22.859Z"
+  },
+  {
+    "type": "generate",
+    "endpoint": "/api/generate",
+    "method": "POST",
+    "apiUsed": "Replicate - nano-banana",
+    "status": 200,
+    "prompt": "Have the same character appear in full torso closeup.  He should be seated on a leather chair wearing a herringbone jacket (with elbow patches) and a muted red tie.  His surroundings are set in a dark wood, classic looking library, filled with all you might expect to see in such a setting.  He is looking at the camera and smiling, peering over reading glasses as he is looking up from the book he is reading.  He should appear fully clean shaven and his hair nicely combed.",
+    "mode": "image-to-image",
+    "parameters": {
+      "prompt": "Have the same character appear in full torso closeup.  He should be seated on a leather chair wearing a herringbone jacket (with elbow patches) and a muted red tie.  His surroundings are set in a dark wood, classic looking library, filled with all you might expect to see in such a setting.  He is looking at the camera and smiling, peering over reading glasses as he is looking up from the book he is reading.  He should appear fully clean shaven and his hair nicely combed.",
+      "mode": "image-to-image",
+      "enhancedPrompt": "Using the reference images, Have the same character appear in full torso closeup.  He should be seated on a leather chair wearing a herringbone jacket (with elbow patches) and a muted red tie.  His surroundings are set in a dark wood, classic looking library, filled with all you might expect to see in such a setting.  He is looking at the camera and smiling, peering over reading glasses as he is looking up from the book he is reading.  He should appear fully clean shaven and his hair nicely combed.. \n            \nCRITICAL CHARACTER CONSISTENCY REQUIREMENTS:\n- Maintain IDENTICAL facial structure, features, and expressions from the reference images\n- Keep the SAME hair color, style, and texture exactly as shown\n- Preserve body proportions and posture exactly as shown\n- Match skin tone and any distinctive markings (tattoos, moles, scars, freckles, etc.)\n- Keep eye color, shape, and expression consistent\n- Maintain the same nose shape, lip shape, and facial bone structure\n- Preserve any body hair, skin texture, and other physical characteristics\n- Retain ALL unique identifying characteristics visible in the reference images\n- The character must be immediately recognizable as the same individual\n\nGenerate the requested scene while keeping the character's physical appearance EXACTLY as shown in the reference images.",
+      "referenceImageUrls": [
+        "/uploads/c878e01c7c1fd835afb3d00bb97f4772",
+        "/uploads/3c9498e229a59164845c0501fd1e01c4",
+        "/uploads/41c960c36c3d86281e70961fd3eeb4f1",
+        "/uploads/75d72ad9608a076ca0358bc7d4c52c19",
+        "/uploads/6439abd2bd4a77ecd87b43f0b3e27b9c",
+        "/uploads/6ebb0653b182f9e77fabdaaac356b532",
+        "/uploads/00d58d8829fd62c962ee0a5757222a87",
+        "/uploads/1d9665c640847ff3c03b0f26a6aa5468"
+      ],
+      "imageId": "5b3f188a-d5ac-4ccd-ad4e-417ba5c1e6e8",
+      "outputPath": "uploads/generated_5b3f188a-d5ac-4ccd-ad4e-417ba5c1e6e8.jpg"
+    },
+    "fileDetails": [
+      {
+        "originalName": "IMG-20250522-WA0023.jpg",
+        "size": 1875640,
+        "mimetype": "image/jpeg",
+        "filename": "c878e01c7c1fd835afb3d00bb97f4772"
+      },
+      {
+        "originalName": "IMG-20250522-WA0027.jpg",
+        "size": 1818614,
+        "mimetype": "image/jpeg",
+        "filename": "3c9498e229a59164845c0501fd1e01c4"
+      },
+      {
+        "originalName": "IMG-20250522-WA0031.jpg",
+        "size": 1557340,
+        "mimetype": "image/jpeg",
+        "filename": "41c960c36c3d86281e70961fd3eeb4f1"
+      },
+      {
+        "originalName": "IMG-20250522-WA0033.jpg",
+        "size": 1136895,
+        "mimetype": "image/jpeg",
+        "filename": "75d72ad9608a076ca0358bc7d4c52c19"
+      },
+      {
+        "originalName": "IMG-20250522-WA0035.jpg",
+        "size": 1386307,
+        "mimetype": "image/jpeg",
+        "filename": "6439abd2bd4a77ecd87b43f0b3e27b9c"
+      },
+      {
+        "originalName": "IMG-20250522-WA0037.jpg",
+        "size": 747166,
+        "mimetype": "image/jpeg",
+        "filename": "6ebb0653b182f9e77fabdaaac356b532"
+      },
+      {
+        "originalName": "IMG-20250522-WA0039.jpg",
+        "size": 1200536,
+        "mimetype": "image/jpeg",
+        "filename": "00d58d8829fd62c962ee0a5757222a87"
+      },
+      {
+        "originalName": "IMG-20250522-WA0041.jpg",
+        "size": 1107865,
+        "mimetype": "image/jpeg",
+        "filename": "1d9665c640847ff3c03b0f26a6aa5468"
+      }
+    ],
+    "referenceImageFiles": [
+      "c878e01c7c1fd835afb3d00bb97f4772",
+      "3c9498e229a59164845c0501fd1e01c4",
+      "41c960c36c3d86281e70961fd3eeb4f1",
+      "75d72ad9608a076ca0358bc7d4c52c19",
+      "6439abd2bd4a77ecd87b43f0b3e27b9c",
+      "6ebb0653b182f9e77fabdaaac356b532",
+      "00d58d8829fd62c962ee0a5757222a87",
+      "1d9665c640847ff3c03b0f26a6aa5468"
+    ],
+    "referenceImageCount": 8,
+    "duration": 79730,
+    "response": {
+      "imageId": "23f40cd7-2fc6-4ef9-ade5-38fa44248daa",
+      "imageUrl": "/uploads/generated_5b3f188a-d5ac-4ccd-ad4e-417ba5c1e6e8.jpg",
+      "success": true
+    },
+    "id": "f6d8d06d-0b9f-4b0b-b7c0-504e038aa066",
+    "timestamp": "2025-09-01T16:38:06.611Z"
+  }
+]
