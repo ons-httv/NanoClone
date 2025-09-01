@@ -13,17 +13,19 @@ type GenerationMode = "image-to-image" | "text-to-image";
 export function ImageGenerator() {
   const [mode, setMode] = useState<GenerationMode>("image-to-image");
   const [prompt, setPrompt] = useState("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
   const generateMutation = useMutation({
-    mutationFn: async ({ prompt, mode, file }: { prompt: string; mode: GenerationMode; file?: File }) => {
+    mutationFn: async ({ prompt, mode, files }: { prompt: string; mode: GenerationMode; files?: File[] }) => {
       const formData = new FormData();
       formData.append("prompt", prompt);
       formData.append("mode", mode);
-      if (file) {
-        formData.append("referenceImage", file);
+      if (files && files.length > 0) {
+        // For now, use the first file as reference image
+        // You can modify the backend to handle multiple files if needed
+        formData.append("referenceImage", files[0]);
       }
 
       const response = await fetch("/api/generate", {
@@ -45,7 +47,7 @@ export function ImageGenerator() {
         description: "Your image has been generated successfully.",
       });
       setPrompt("");
-      setSelectedFile(null);
+      setSelectedFiles([]);
     },
     onError: (error: Error) => {
       toast({
@@ -66,16 +68,16 @@ export function ImageGenerator() {
       return;
     }
 
-    if (mode === "image-to-image" && !selectedFile) {
+    if (mode === "image-to-image" && selectedFiles.length === 0) {
       toast({
         title: "Error",
-        description: "Please upload an image for Image to Image mode",
+        description: "Please upload at least one image for Image to Image mode",
         variant: "destructive",
       });
       return;
     }
 
-    generateMutation.mutate({ prompt, mode, file: selectedFile || undefined });
+    generateMutation.mutate({ prompt, mode, files: selectedFiles.length > 0 ? selectedFiles : undefined });
   };
 
   const copyPrompt = async () => {
@@ -140,12 +142,12 @@ export function ImageGenerator() {
           <div>
             <h3 className="text-lg font-semibold mb-4">Reference Image</h3>
             <div className="text-sm text-muted-foreground mb-2">
-              {selectedFile ? "1/1" : "0/9"}
+              {selectedFiles.length}/9 files selected
             </div>
             
             <FileUpload
-              onFileSelect={setSelectedFile}
-              selectedFile={selectedFile}
+              onFileSelect={setSelectedFiles}
+              selectedFiles={selectedFiles}
               disabled={mode === "text-to-image"}
             />
           </div>
