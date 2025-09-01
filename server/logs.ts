@@ -1,4 +1,7 @@
 
+import * as fs from 'fs';
+import * as path from 'path';
+
 export interface LogEntry {
   id: string;
   timestamp: Date;
@@ -23,6 +26,39 @@ export interface LogEntry {
 
 class LogsStorage {
   private logs: Map<string, LogEntry> = new Map();
+  private logFilePath = path.join(process.cwd(), 'logs.json');
+
+  constructor() {
+    this.loadLogs();
+  }
+
+  private loadLogs(): void {
+    try {
+      if (fs.existsSync(this.logFilePath)) {
+        const logData = fs.readFileSync(this.logFilePath, 'utf8');
+        const parsedLogs: LogEntry[] = JSON.parse(logData);
+        parsedLogs.forEach(log => {
+          // Convert timestamp back to Date object
+          log.timestamp = new Date(log.timestamp);
+          this.logs.set(log.id, log);
+        });
+        console.log(`Loaded ${parsedLogs.length} logs from persistent storage`);
+      }
+    } catch (error) {
+      console.error('Error loading logs:', error);
+      // If there's an error loading logs, start with empty logs
+      this.logs.clear();
+    }
+  }
+
+  private saveLogs(): void {
+    try {
+      const logArray = Array.from(this.logs.values());
+      fs.writeFileSync(this.logFilePath, JSON.stringify(logArray, null, 2));
+    } catch (error) {
+      console.error('Error saving logs:', error);
+    }
+  }
 
   addLog(entry: Omit<LogEntry, 'id' | 'timestamp'>): LogEntry {
     const logEntry: LogEntry = {
@@ -31,6 +67,7 @@ class LogsStorage {
       timestamp: new Date(),
     };
     this.logs.set(logEntry.id, logEntry);
+    this.saveLogs(); // Save logs after adding a new one
     return logEntry;
   }
 
@@ -42,6 +79,13 @@ class LogsStorage {
 
   clearLogs(): void {
     this.logs.clear();
+    try {
+      if (fs.existsSync(this.logFilePath)) {
+        fs.unlinkSync(this.logFilePath); // Remove persistent log file
+      }
+    } catch (error) {
+      console.error('Error clearing persistent logs:', error);
+    }
   }
 }
 
